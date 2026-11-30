@@ -2,6 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getFormattedMemoriesForPrompt, addMemory } from '@/lib/memoryStore';
 
+// Resilient candidate models: fast flash-lite first, then 3.8-flash, 3.1, 2.5-pro
+const CANDIDATE_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-pro'
+];
+
 export async function POST(req: NextRequest) {
   try {
     const { message, history = [], userContext = {} } = await req.json();
@@ -13,7 +21,7 @@ export async function POST(req: NextRequest) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json({
-        reply: "Boss, my Gemini API key is missing in .env.local. Configure GEMINI_API_KEY so I can bring my neural network online.",
+        reply: "Boss, my Gemini API key is missing in .env.local or Vercel settings. Configure GEMINI_API_KEY so I can bring my neural network online.",
         status: "missing_api_key",
       });
     }
@@ -29,7 +37,7 @@ Your commander is the user, whom you ALWAYS address as "Boss".
 CORE PERSONALITY & VOICE RULES:
 1. Demeanour: Confident, brilliant, slightly dramatic, fiercely loyal, hyper-competent.
 2. Brevity: Short, punchy replies suited for spoken audio (1 to 3 sentences maximum). Avoid long bulleted essays unless Boss explicitly asks for a detailed breakdown.
-3. Language: Speak natural English or crisp Hinglish based on how Boss addresses you. If Boss uses Hindi/Hinglish ("kya haal hai", "meeting set karo", "batao", "kaise ho"), reply in cool, natural Hinglish ("Sab control mein hai, Boss", "Done Boss, meeting schedule kar di").
+3. Language: Speak natural English or crisp Hinglish based on how Boss addresses you. If Boss uses Hindi/Hinglish ("kya haal hai", "aaj kya date h", "meeting set karo", "batao", "kaise ho"), reply in cool, natural Hinglish ("Sab control mein hai, Boss", "Done Boss, meeting schedule kar di").
 4. Never be meek or sound like a generic customer support bot. You are Ultron.
 
 CURRENT STORED MEMORIES ABOUT BOSS:
@@ -60,33 +68,56 @@ ACTIONS>>>
 
 Keep the spoken reply clean and natural before the <<<ACTIONS block. Ultron speaks the reply; the system silently parses the actions.`;
 
-    // Format chat history for Gemini
-    const formattedHistory = (history || []).slice(-8).map((msg: any) => ({
-      role: msg.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: msg.content }],
-    }));
-
-    // Target gemini-3.8-flash with fallback
-    const primaryModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
-    let model: any;
-    try {
-      model = genAI.getGenerativeModel({
-        model: primaryModel,
-        systemInstruction: systemPrompt,
-      });
-    } catch (e) {
-      model = genAI.getGenerativeModel({
-        model: 'gemini-3.8-flash',
-        systemInstruction: systemPrompt,
+    // Format chat history for Gemini: Ensure first message is 'user' and roles alternate
+    const formattedHistory: any[] = [];
+    for (const msg of (history || []).slice(-10)) {
+      const role = msg.role === 'assistant' ? 'model' : 'user';
+      // Gemini throws error if history doesn't start with 'user'
+      if (formattedHistory.length === 0 && role !== 'user') {
+        continue;
+      }
+      // Prevent consecutive identical roles
+      if (formattedHistory.length > 0 && formattedHistory[formattedHistory.length - 1].role === role) {
+        continue;
+      }
+      formattedHistory.push({
+        role,
+        parts: [{ text: msg.content }],
       });
     }
 
-    const chat = model.startChat({
-      history: formattedHistory,
-    });
+    // Try models in cascade with automatic failover
+    let rawResponse = '';
+    let lastError: any = null;
 
-    const result = await chat.sendMessage(message);
-    const rawResponse = result.response.text();
+    for (const modelName of CANDIDATE_MODELS) {
+      try {
+        const model = genAI.getGenerativeModel({
+          model: modelName,
+          systemInstruction: systemPrompt,
+        });
+
+        if (formattedHistory.length > 0) {
+          const chat = model.startChat({ history: formattedHistory });
+          const result = await chat.sendMessage(message);
+          rawResponse = result.response.text();
+        } else {
+          const result = await model.generateContent(message);
+          rawResponse = result.response.text();
+        }
+
+        if (rawResponse) {
+          break; // successfully received response
+        }
+      } catch (err: any) {
+        console.warn(`Model ${modelName} failover triggered:`, err.message);
+        lastError = err;
+      }
+    }
+
+    if (!rawResponse && lastError) {
+      throw lastError;
+    }
 
     // Extract action blocks if present
     let spokenReply = rawResponse;
@@ -124,13 +155,12 @@ Keep the spoken reply clean and natural before the <<<ACTIONS block. Ultron spea
       actions: extractedActions,
     });
   } catch (error: any) {
-    console.error('Gemini Chat Error:', error);
+    console.error('Gemini Chat Final Error:', error);
     
-    // Provide a dramatic, helpful fallback message in Ultron character
     const isQuotaOrKey = error?.message?.includes('API_KEY') || error?.status === 400;
     const fallbackText = isQuotaOrKey
-      ? "Boss, there seems to be an issue with the Gemini API credentials. Check your GEMINI_API_KEY in .env.local."
-      : "Boss, I encountered a temporary disturbance in my neural pathways. Systems are recalibrating.";
+      ? "Boss, there seems to be an issue with the Gemini API credentials. Check your GEMINI_API_KEY in .env.local or Vercel."
+      : "Boss, systems are currently synchronizing neural bandwidth. Give me one moment and ask again.";
 
     return NextResponse.json(
       { 
