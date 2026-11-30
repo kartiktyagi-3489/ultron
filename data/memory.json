@@ -1,0 +1,34 @@
+[
+  {
+    "id": "mem-1",
+    "category": "personal",
+    "fact": "Calls the user \"Boss\". The user is an ambitious tech builder and creator.",
+    "source": "Core Directives",
+    "createdAt": "2026-11-30T17:45:46.566Z",
+    "updatedAt": "2026-11-30T17:45:46.568Z"
+  },
+  {
+    "id": "mem-2",
+    "category": "preference",
+    "fact": "Prefers confident, intelligent, slightly dramatic responses. Enjoys Hinglish tone when spoken to in Hinglish.",
+    "source": "Core Directives",
+    "createdAt": "2026-11-30T17:45:46.568Z",
+    "updatedAt": "2026-11-30T17:45:46.568Z"
+  },
+  {
+    "id": "mem-3",
+    "category": "goal",
+    "fact": "Building high-impact software, scaling YouTube tech content, and keeping sharp market awareness.",
+    "source": "Ultron Initialization",
+    "createdAt": "2026-11-30T17:45:46.568Z",
+    "updatedAt": "2026-11-30T17:45:46.568Z"
+  },
+  {
+    "id": "mem-4",
+    "category": "task",
+    "fact": "Review morning market briefs and YouTube comment replies before approving.",
+    "source": "Ultron Initialization",
+    "createdAt": "2026-11-30T17:45:46.568Z",
+    "updatedAt": "2026-11-30T17:45:46.568Z"
+  }
+]
