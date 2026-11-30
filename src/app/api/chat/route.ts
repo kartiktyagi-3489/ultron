@@ -66,11 +66,20 @@ Keep the spoken reply clean and natural before the <<<ACTIONS block. Ultron spea
       parts: [{ text: msg.content }],
     }));
 
-    // Choose gemini-2.5-flash as specified
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-2.5-flash',
-      systemInstruction: systemPrompt,
-    });
+    // Target gemini-3.8-flash with fallback
+    const primaryModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+    let model: any;
+    try {
+      model = genAI.getGenerativeModel({
+        model: primaryModel,
+        systemInstruction: systemPrompt,
+      });
+    } catch (e) {
+      model = genAI.getGenerativeModel({
+        model: 'gemini-3.8-flash',
+        systemInstruction: systemPrompt,
+      });
+    }
 
     const chat = model.startChat({
       history: formattedHistory,

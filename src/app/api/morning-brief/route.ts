@@ -90,15 +90,15 @@ export async function GET(req: NextRequest) {
       try {
         const genAI = new GoogleGenerativeAI(apiKey);
         
-        // Attempt with Google Search grounding tool if supported, or standard generation
+        const modelName = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
         let model: any;
         try {
           model = genAI.getGenerativeModel({
-            model: 'gemini-2.5-flash',
+            model: modelName,
             tools: [{ googleSearch: {} } as any],
           });
         } catch (toolErr) {
-          model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+          model = genAI.getGenerativeModel({ model: modelName });
         }
 
         const prompt = `You are ULTRON preparing the ultimate high-powered morning briefing for Boss before market open.

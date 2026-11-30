@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ⚡ ULTRON — Personal Voice AI Assistant
 
 > *"All systems online, Boss."*
@@ -181,3 +182,6 @@ Ultron includes a Web App Manifest and mobile layout with a dedicated touch inte
   2. Tap the **Share** button (box with upward arrow).
   3. Scroll down and tap **"Add to Home Screen"**.
   4. Tap **Add**. Ultron will now launch full-screen like a native mobile app!
+=======
+# ultron
+>>>>>>> 3458a9722904a0593789406328b96c73b4be609b

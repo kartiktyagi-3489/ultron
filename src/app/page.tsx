@@ -172,7 +172,7 @@ export default function Home() {
       <div className="w-full flex items-center justify-between text-xs font-mono text-zinc-500 border-b border-ultron-border/30 pb-3">
         <div className="flex items-center gap-2">
           <Cpu className="w-3.5 h-3.5 text-ultron-red" />
-          <span>CORE: GEMINI 2.5 FLASH</span>
+          <span>CORE: GEMINI 3.8 FLASH</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-ultron-red animate-ping" />
