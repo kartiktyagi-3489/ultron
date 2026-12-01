@@ -4,6 +4,11 @@ import "./globals.css";
 import SessionProvider from "@/components/SessionProvider";
 import Navbar from "@/components/Navbar";
 
+const rawVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+const googleVerificationToken = rawVerification
+  ? (rawVerification.match(/content=["']([^"']+)["']/)?.[1] ?? rawVerification.trim())
+  : undefined;
+
 export const metadata: Metadata = {
   title: "ULTRON — Personal Voice AI Assistant",
   description: "Next-generation personal voice AI assistant powered by Gemini and ElevenLabs",
@@ -12,8 +17,8 @@ export const metadata: Metadata = {
     icon: "/icon.svg",
     apple: "/icon.svg",
   },
-  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+  verification: googleVerificationToken
+    ? { google: googleVerificationToken }
     : undefined,
 };
 
