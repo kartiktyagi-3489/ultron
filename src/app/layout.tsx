@@ -1,16 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import "./globals.css";
 import SessionProvider from "@/components/SessionProvider";
 import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
   title: "ULTRON — Personal Voice AI Assistant",
-  description: "Next-generation personal voice AI assistant powered by Gemini 2.5 Flash and ElevenLabs",
+  description: "Next-generation personal voice AI assistant powered by Gemini and ElevenLabs",
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.svg",
     apple: "/icon.svg",
   },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export const viewport: Viewport = {
@@ -39,6 +43,17 @@ export default function RootLayout({
           <main className="flex-1 flex flex-col max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8">
             {children}
           </main>
+          <footer className="border-t border-ultron-border/20 py-4 px-4 text-center text-[11px] font-mono text-zinc-500 pb-20 md:pb-4">
+            <span>ULTRON Voice AI</span>
+            <span className="mx-2">•</span>
+            <Link href="/privacy" className="hover:text-ultron-cyan underline transition-colors">
+              Privacy Policy
+            </Link>
+            <span className="mx-2">•</span>
+            <Link href="/terms" className="hover:text-ultron-cyan underline transition-colors">
+              Terms of Service
+            </Link>
+          </footer>
         </SessionProvider>
       </body>
     </html>
